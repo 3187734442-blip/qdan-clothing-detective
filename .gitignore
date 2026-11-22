@@ -1,0 +1,101 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# 测试与类型检查缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# =========================
+# 数据集（体积大，禁止上传）
+# =========================
+data/raw/
+data/train/
+data/val/
+# 保留轻量的类别映射文件
+!data/classes.json
+
+# =========================
+# 模型权重（体积大，禁止上传）
+# =========================
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.bin
+*.h5
+models/*.pth
+models/*.pt
+models/*.onnx
+
+# =========================
+# 前端依赖与构建产物
+# =========================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.npm/
+.cache/
+*.local
+
+# =========================
+# 运行时数据与本地配置
+# =========================
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+clothing_recognition_web/backend/clothing_recognition.db
+clothing_recognition_web/media/upload/*
+!clothing_recognition_web/media/upload/.gitkeep
+
+# =========================
+# 日志与临时文件
+# =========================
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# =========================
+# 编辑器 / 系统 / 工具缓存
+# =========================
+.idea/
+.vscode/
+.trae/
+.screenshots/
+.DS_Store
+Thumbs.db
+desktop.ini

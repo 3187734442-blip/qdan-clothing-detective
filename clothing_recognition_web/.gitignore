@@ -1,0 +1,49 @@
+# Python 虚拟环境
+.venv/
+venv/
+env/
+
+# Python 缓存与打包产物
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Node 依赖与构建缓存
+node_modules/
+dist/
+.vite/
+.npm/
+.cache/
+
+# 模型权重大文件
+*.pth
+*.pt
+*.ckpt
+*.onnx
+models/*.pth
+
+# 运行时数据与本地环境
+*.env
+*.db
+*.sqlite
+*.sqlite3
+media/upload/*
+!media/upload/.gitkeep
+
+# 日志与临时文件
+*.log
+logs/
+*.tmp
+*.bak
+
+# 编辑器与系统缓存
+.idea/
+.vscode/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
