@@ -37,7 +37,7 @@ app.add_middleware(
 app.add_middleware(
     SessionMiddleware,
     secret_key=SESSION_SECRET_KEY,
-    session_cookie="yipin_session",
+    session_cookie="qdan_session",
     max_age=SESSION_MAX_AGE,
     same_site="lax",
     https_only=False,

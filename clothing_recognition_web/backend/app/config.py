@@ -9,7 +9,7 @@ ORIGINAL_PROJECT_ROOT = WEB_ROOT.parent
 
 load_dotenv(BACKEND_DIR / ".env")
 
-APP_NAME = os.getenv("APP_NAME", "衣品台账")
+APP_NAME = os.getenv("APP_NAME", "Q弹衣衣小侦探")
 DATABASE_URL = os.getenv(
     "DATABASE_URL", f"sqlite:///{(BACKEND_DIR / 'clothing_recognition.db').as_posix()}"
 )
