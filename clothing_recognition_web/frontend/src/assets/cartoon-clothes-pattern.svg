@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#f5a9c8" stroke-width="3" opacity="0.55" transform="translate(38 46) rotate(-8)">
+      <path d="M30 10 L54 2 L58 16 L78 24 L72 46 L58 42 L58 84 L26 84 L26 42 L12 46 L6 24 L26 16 Z"/>
+      <path d="M34 84 L30 108 M50 84 L54 108"/>
+    </g>
+    <g stroke="#cdb8f4" stroke-width="3" opacity="0.5" transform="translate(238 58) rotate(7)">
+      <path d="M22 16 L40 8 L48 22 L66 14 L78 34 L60 44 L54 38 L54 78 L18 78 L18 38 L12 44 L-6 34 L6 14 L22 22 Z"/>
+      <path d="M30 78 L28 98 M42 78 L44 98"/>
+    </g>
+    <g stroke="#9fdcc3" stroke-width="3" opacity="0.55" transform="translate(64 230) rotate(6)">
+      <path d="M4 34 Q4 12 26 12 Q48 12 48 34"/>
+      <path d="M2 36 Q28 26 54 36 Q58 42 50 44 L6 44 Q-2 42 2 36 Z"/>
+      <path d="M10 44 L8 56 M46 44 L48 56"/>
+    </g>
+    <g stroke="#ffd58e" stroke-width="3" opacity="0.6" transform="translate(236 244) rotate(-10)">
+      <path d="M18 10 L34 10 L38 48 L14 48 Z"/>
+      <path d="M20 10 Q20 -2 34 -2 Q46 -2 46 10"/>
+      <path d="M14 48 Q28 56 38 48"/>
+      <circle cx="30" cy="30" r="2.5" fill="#ffd58e" stroke="none"/>
+    </g>
+    <g stroke="#f7b28f" stroke-width="3" opacity="0.5" transform="translate(96 344) rotate(-4)">
+      <path d="M10 22 Q10 8 28 8 Q44 8 50 22 L62 26 Q68 30 64 36 L10 36 Q4 30 10 22 Z"/>
+      <path d="M18 36 L18 52 Q18 58 26 58 L54 58 Q62 58 62 52 L62 36"/>
+      <path d="M26 58 L26 66 M54 58 L54 66"/>
+    </g>
+    <g stroke="#f5a9c8" stroke-width="2.4" opacity="0.5" transform="translate(314 336) rotate(12)">
+      <path d="M18 4 L18 18 M10 10 L26 10 M14 24 L14 34 M8 30 L30 30"/>
+    </g>
+    <g stroke="#cdb8f4" stroke-width="2.4" opacity="0.5" transform="translate(190 154) rotate(-12)">
+      <path d="M12 0 L14 16 M4 8 L22 8 M6 26 L18 26"/>
+    </g>
+    <g stroke="#9fdcc3" stroke-width="2.4" opacity="0.45" transform="translate(350 180) rotate(8)">
+      <circle cx="10" cy="10" r="4"/>
+      <path d="M10 0 L10 4 M10 16 L10 20 M0 10 L4 10 M16 10 L20 10"/>
+    </g>
+  </g>
+</svg>

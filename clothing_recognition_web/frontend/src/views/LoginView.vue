@@ -2,18 +2,12 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  BookOpen,
   CircleAlert,
   Eye,
   EyeOff,
-  Layers3,
   LoaderCircle,
   LockKeyhole,
   LogIn,
-  ScanLine,
-  ShieldCheck,
-  Shirt,
-  Sparkles,
   UserRound,
 } from 'lucide-vue-next'
 import AppLogo from '../components/AppLogo.vue'
@@ -56,31 +50,35 @@ async function handleSubmit() {
   <main class="login-page">
     <section class="login-story">
       <div class="login-story__top"><AppLogo inverse /></div>
+      <span class="login-doodle login-doodle--1" aria-hidden="true">👗</span>
+      <span class="login-doodle login-doodle--2" aria-hidden="true">🧢</span>
+      <span class="login-doodle login-doodle--3" aria-hidden="true">👟</span>
+      <span class="login-doodle login-doodle--4" aria-hidden="true">👜</span>
 
       <div class="login-story__content">
-        <span class="story-kicker"><Sparkles /> INTELLIGENT WARDROBE</span>
-        <h1>以智能识别，<br /><em>整理衣着秩序。</em></h1>
-        <p>从一张图片到一份清晰的服装档案，<br />让品类、数据与穿搭灵感彼此连接。</p>
+        <span class="story-kicker"><span class="emoji-icon">✨</span> CUTE WARDROBE DETECTIVE</span>
+        <h1>Q弹衣衣<br /><em>小侦探</em></h1>
+        <p>上传一张衣服图片，<br />和小侦探一起认识它、记住它。</p>
 
         <div class="story-visual" aria-hidden="true">
           <div class="wardrobe-lines"><span /><span /><span /><span /></div>
           <div class="garment-card garment-card--main">
             <span class="garment-card__index">NO. 001</span>
-            <Shirt :stroke-width="1.05" />
-            <div><strong>衣橱图鉴</strong><small>WARDROBE COLLECTION</small></div>
+            <span class="emoji-icon garment-emoji">👗</span>
+            <div><strong>衣橱图鉴</strong><small>CUTE CLOSET</small></div>
           </div>
           <div class="garment-card garment-card--tag">
-            <ScanLine :stroke-width="1.5" />
-            <div><small>AI RECOGNITION</small><strong>识别 · 归档 · 探索</strong></div>
+            <span class="emoji-icon">🔍</span>
+            <div><small>FIND & TELL</small><strong>识别 · 归档 · 玩耍</strong></div>
           </div>
-          <span class="story-seal">YP<br /><small>EST. 2026</small></span>
+          <span class="story-seal">Q<br /><small>EST. 2026</small></span>
         </div>
       </div>
 
       <div class="story-features">
-        <div><ScanLine /><span><strong>多模型识别</strong><small>精准感知服装品类</small></span></div>
-        <div><Layers3 /><span><strong>识别台账</strong><small>每一次判断清晰可溯</small></span></div>
-        <div><BookOpen /><span><strong>品类图鉴</strong><small>逐步解锁衣橱全貌</small></span></div>
+        <div><span class="emoji-icon">👕</span><span><strong>多模型识别</strong><small>一眼认出衣服品类</small></span></div>
+        <div><span class="emoji-icon">🧢</span><span><strong>识别档案</strong><small>每次判断都记得住</small></span></div>
+        <div><span class="emoji-icon">👜</span><span><strong>品类图鉴</strong><small>慢慢集齐衣橱图鉴</small></span></div>
       </div>
     </section>
 
@@ -89,9 +87,9 @@ async function handleSubmit() {
       <div class="login-box">
         <div class="login-box__mobile-brand"><AppLogo /></div>
         <div class="login-box__heading">
-          <span class="eyebrow">SECURE ACCESS</span>
+          <span class="eyebrow">HELLO, LITTLE DETECTIVE</span>
           <h2>欢迎回来</h2>
-          <p>登录账号，继续整理您的衣品台账。</p>
+          <p>登录账号，和小侦探一起整理衣橱吧！</p>
         </div>
 
         <form class="login-form" @submit.prevent="handleSubmit">
@@ -144,12 +142,12 @@ async function handleSubmit() {
           <button class="button button--primary login-submit" type="submit" :disabled="loading">
             <LoaderCircle v-if="loading" class="loading-spinner" />
             <LogIn v-else />
-            {{ loading ? '正在验证身份…' : '进入衣品台账' }}
+            {{ loading ? '正在验证身份…' : '进入Q弹衣衣小侦探' }}
           </button>
         </form>
 
-        <div class="login-notice"><ShieldCheck /><span>管理员与普通用户共用登录入口 · 系统未开放注册</span></div>
-        <p class="login-box__footnote">YIPIN LEDGER <span>·</span> PRIVATE WARDROBE SYSTEM</p>
+        <div class="login-notice"><span class="emoji-icon">🎀</span><span>管理员与普通用户共用登录入口 · 系统未开放注册</span></div>
+        <p class="login-box__footnote">Q-TAN WARDROBE <span>·</span> CUTE DETECTIVE SYSTEM</p>
       </div>
     </section>
   </main>
@@ -583,5 +581,517 @@ async function handleSubmit() {
   .login-box__heading h2 { font-size: 30px; }
   .login-form { margin-top: 31px; }
   .login-box__footnote { margin-top: 44px; }
+}
+
+/* Monochrome editorial theme */
+.login-page {
+  background: #0a0a0b;
+}
+
+.login-story {
+  color: #f1f0ec;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 11, 0.18), rgba(8, 9, 10, 0.9)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 118px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 118px),
+    radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 32%),
+    #0d0e10;
+}
+
+.login-story::before {
+  position: absolute;
+  left: -12px;
+  bottom: 78px;
+  color: transparent;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(120px, 15vw, 220px);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  content: "Q-TAN";
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.055);
+  pointer-events: none;
+}
+
+.login-story::after {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 45px rgba(255, 255, 255, 0.012), 0 0 0 90px rgba(255, 255, 255, 0.008);
+}
+
+.story-kicker {
+  color: #c7bfb2;
+}
+
+.login-story h1 {
+  color: #f1f0ec;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.login-story h1 em {
+  color: #c7bfb2;
+}
+
+.login-story__content > p {
+  color: #8e9095;
+}
+
+.wardrobe-lines {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.wardrobe-lines span {
+  border-right-color: rgba(255, 255, 255, 0.05);
+}
+
+.garment-card {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.garment-card--main > svg {
+  color: #c7bfb2;
+}
+
+.garment-card__index {
+  color: #6f7176;
+}
+
+.garment-card--main strong {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.garment-card--main small,
+.garment-card--tag small {
+  color: #7f8186;
+}
+
+.garment-card--tag > svg {
+  color: #c7bfb2;
+}
+
+.garment-card--tag strong {
+  color: #deddd8;
+  font-weight: 400;
+}
+
+.story-seal {
+  color: #c7bfb2;
+  border-color: rgba(199, 191, 178, 0.3);
+}
+
+.story-features {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.story-features svg {
+  color: #c7bfb2;
+}
+
+.story-features strong {
+  color: #d8d7d2;
+  font-weight: 400;
+}
+
+.story-features small {
+  color: #6f7176;
+}
+
+.login-area {
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 255, 255, 0.035), transparent 26%),
+    #0a0a0b;
+}
+
+.login-area__accent {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.012), 0 0 0 76px rgba(255, 255, 255, 0.006);
+}
+
+.login-box__heading h2 {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.login-box__heading p {
+  color: #8e9095;
+}
+
+.form-field__label {
+  color: #b8b9bd;
+  font-weight: 500;
+}
+
+.form-field__control {
+  background: #121316;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+.form-field__control:focus-within {
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.form-field__control > svg {
+  color: #7f8186;
+}
+
+.form-field__control input {
+  color: #f1f0ec;
+}
+
+.form-field__control input::placeholder {
+  color: #6f7178;
+}
+
+.password-toggle {
+  color: #8e9095;
+}
+
+.login-submit {
+  min-height: 51px;
+  letter-spacing: 0.1em;
+}
+
+.login-notice {
+  color: #7f8186;
+}
+
+.login-box__footnote {
+  color: #63656a;
+}
+
+.login-box__footnote span {
+  color: #c7bfb2;
+}
+
+/* Q版卡通涂鸦主题 */
+.login-page {
+  position: relative;
+  overflow: hidden;
+  background-color: #fffaf4;
+  background-image: url("../assets/cartoon-clothes-pattern.svg");
+  background-size: 420px 420px;
+}
+
+.login-story {
+  overflow: hidden;
+  color: #5f4d58;
+  background:
+    linear-gradient(150deg, rgba(255, 228, 239, 0.92), rgba(238, 231, 255, 0.88) 55%, rgba(226, 248, 238, 0.92)),
+    url("../assets/cartoon-clothes-pattern.svg");
+  background-size: cover, 420px 420px;
+  border-right: 2px dashed #f0c3d7;
+}
+
+.login-story::before {
+  left: -10px;
+  bottom: 64px;
+  color: transparent;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(110px, 14vw, 190px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  content: "Q-TAN";
+  -webkit-text-stroke: 2px rgba(255, 158, 199, 0.16);
+  opacity: 1;
+}
+
+.login-story::after {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 40px rgba(255, 255, 255, 0.16), 0 0 0 80px rgba(255, 255, 255, 0.09);
+}
+
+.login-story__top,
+.login-story__content,
+.story-features {
+  position: relative;
+  z-index: 2;
+}
+
+.story-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  color: #c06991;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  background: rgba(255, 253, 249, 0.72);
+  border: 1.5px dashed #f3b7ce;
+  border-radius: 99px;
+}
+
+.story-kicker svg {
+  display: none;
+}
+
+.login-story h1 {
+  margin: 24px 0 18px;
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(46px, 5vw, 68px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+  text-shadow: 3px 4px 0 rgba(255, 255, 255, 0.55);
+}
+
+.login-story h1 em {
+  color: #ff7fb0;
+  font-style: normal;
+  text-shadow: 3px 4px 0 rgba(255, 255, 255, 0.72);
+}
+
+.login-story__content > p {
+  color: #8f7683;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.wardrobe-lines {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.wardrobe-lines span {
+  border-right-color: rgba(255, 255, 255, 0.42);
+}
+
+.garment-card {
+  background: rgba(255, 253, 249, 0.86);
+  border: 2px dashed #f0bdd2;
+  border-radius: 24px;
+  box-shadow: 0 16px 32px rgba(214, 145, 174, 0.16);
+}
+
+.garment-card--main {
+  transform: rotate(-2.5deg);
+}
+
+.garment-card--tag {
+  transform: rotate(2deg);
+}
+
+.garment-emoji {
+  display: block;
+  margin: 17px 0 13px;
+  font-size: 52px;
+  filter: drop-shadow(0 6px 6px rgba(214, 145, 174, 0.16));
+}
+
+.garment-card__index {
+  color: #c59cac;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+}
+
+.garment-card--main strong {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.garment-card--main small,
+.garment-card--tag small {
+  color: #b08e9c;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+}
+
+.garment-card--tag > .emoji-icon {
+  font-size: 25px;
+}
+
+.garment-card--tag strong {
+  color: #6e5563;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.story-seal {
+  color: #e2789f;
+  background: #fff8fc;
+  border: 2px dashed #f0b7cd;
+  border-radius: 50%;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  transform: rotate(8deg);
+}
+
+.story-features {
+  position: relative;
+  z-index: 2;
+  border-top: 2px dashed rgba(255, 255, 255, 0.7);
+}
+
+.story-features > div {
+  padding: 10px 12px;
+  background: rgba(255, 253, 249, 0.42);
+  border: 1.5px dashed rgba(240, 183, 205, 0.72);
+  border-radius: 16px;
+}
+
+.story-features .emoji-icon {
+  font-size: 19px;
+}
+
+.story-features svg {
+  display: none;
+}
+
+.story-features strong {
+  color: #6b5260;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.story-features small {
+  color: #a88a97;
+}
+
+.login-area {
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 228, 239, 0.52), transparent 32%),
+    radial-gradient(circle at 0 100%, rgba(255, 244, 214, 0.5), transparent 36%),
+    transparent;
+}
+
+.login-area__accent {
+  border-color: rgba(255, 158, 199, 0.18);
+  box-shadow: 0 0 0 38px rgba(255, 158, 199, 0.06), 0 0 0 76px rgba(201, 184, 255, 0.04);
+}
+
+.login-box__heading h2 {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  text-shadow: 2px 3px 0 rgba(255, 255, 255, 0.7);
+}
+
+.login-box__heading p {
+  color: #9a808d;
+}
+
+.form-field__label {
+  color: #8d6f7d;
+  font-weight: 700;
+}
+
+.form-field__control {
+  background: #fffdf9;
+  border: 2px solid #f2cede;
+  border-radius: 18px;
+  box-shadow: 0 5px 14px rgba(255, 143, 184, 0.06);
+}
+
+.form-field__control:focus-within {
+  background: #fff;
+  border-color: #ff9ec7;
+  box-shadow: 0 0 0 4px rgba(255, 158, 199, 0.14);
+}
+
+.form-field__control > svg {
+  color: #df8bab;
+}
+
+.form-field__control input {
+  color: #5f4d58;
+}
+
+.form-field__control input::placeholder {
+  color: #c2aab4;
+}
+
+.password-toggle {
+  color: #c59cac;
+}
+
+.login-submit {
+  min-height: 53px;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 999px;
+}
+
+.login-notice {
+  color: #ad8f9b;
+}
+
+.login-notice .emoji-icon {
+  font-size: 13px;
+}
+
+.login-box__footnote {
+  color: #b8a0aa;
+}
+
+.login-box__footnote span {
+  color: #e88cb0;
+}
+
+.login-doodle {
+  position: absolute;
+  z-index: 1;
+  font-size: 34px;
+  opacity: 0.42;
+  pointer-events: none;
+  animation: doodle-float 5.2s ease-in-out infinite;
+}
+
+.login-doodle--1 {
+  top: 17%;
+  right: 10%;
+}
+
+.login-doodle--2 {
+  top: 36%;
+  right: 5%;
+  font-size: 26px;
+  animation-delay: 1.1s;
+}
+
+.login-doodle--3 {
+  bottom: 23%;
+  right: 12%;
+  font-size: 29px;
+  animation-delay: 2s;
+}
+
+.login-doodle--4 {
+  top: 11%;
+  left: 34%;
+  font-size: 24px;
+  animation-delay: 0.6s;
+}
+
+@keyframes doodle-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(7deg); }
+}
+
+@media (max-width: 1100px) {
+  .login-doodle--4 { display: none; }
+}
+
+@media (max-width: 820px) {
+  .login-page {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255, 228, 239, 0.8), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(226, 248, 238, 0.8), transparent 42%);
+  }
+
+  .login-doodle { display: none; }
+}
+
+@media (max-width: 480px) {
+  .login-box__heading h2 { font-size: 30px; }
 }
 </style>

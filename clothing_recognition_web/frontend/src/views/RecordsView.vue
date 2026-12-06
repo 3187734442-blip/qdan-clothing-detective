@@ -6,14 +6,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Download,
   Eye,
   FileImage,
-  History,
-  Layers3,
+  FolderPlus,
   Plus,
   RefreshCw,
 } from 'lucide-vue-next'
-import { getApiError, recordsApi } from '../api'
+import { getApiError, recordsApi, wardrobeApi } from '../api'
 import EmptyState from '../components/EmptyState.vue'
 import ErrorState from '../components/ErrorState.vue'
 import RecordImage from '../components/RecordImage.vue'
@@ -25,6 +25,15 @@ const loading = ref(true)
 const loaded = ref(false)
 const errorMessage = ref('')
 const records = ref({ items: [], total: 0, page: 1, page_size: 10, pages: 1 })
+const exportCategory = ref('')
+const exportStart = ref('')
+const exportEnd = ref('')
+const exporting = ref(false)
+const actionMessage = ref('')
+const actionError = ref('')
+const addedRecords = ref({})
+
+const categories = ['棉服', '短袖', '衬衫', '鞋子', '包']
 
 const currentPage = computed(() => {
   const page = Number.parseInt(route.query.page, 10)
@@ -63,6 +72,45 @@ function changePage(page) {
   router.push({ name: 'records', query: page === 1 ? {} : { page: String(page) } })
 }
 
+async function exportCsv() {
+  exporting.value = true
+  actionError.value = ''
+  actionMessage.value = ''
+  try {
+    const params = {}
+    if (exportCategory.value) params.category = exportCategory.value
+    if (exportStart.value) params.start = exportStart.value
+    if (exportEnd.value) params.end = exportEnd.value
+    const response = await recordsApi.exportCsv(params)
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `识别记录_${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    actionMessage.value = 'CSV 已开始下载'
+  } catch (error) {
+    actionError.value = getApiError(error, '导出失败，请稍后重试')
+  } finally {
+    exporting.value = false
+  }
+}
+
+async function addToWardrobe(record) {
+  actionMessage.value = ''
+  actionError.value = ''
+  try {
+    await wardrobeApi.create({ recordId: record.id })
+    addedRecords.value = { ...addedRecords.value, [record.id]: true }
+    actionMessage.value = `【${record.category}】已加入我的衣橱`
+  } catch (error) {
+    actionError.value = getApiError(error, '加入衣橱失败，请稍后重试')
+  }
+}
+
 watch(() => route.query.page, loadRecords, { immediate: true })
 </script>
 
@@ -70,9 +118,9 @@ watch(() => route.query.page, loadRecords, { immediate: true })
   <div class="page records-page">
     <header class="page-header">
       <div>
-        <span class="eyebrow">THE RECOGNITION ARCHIVE</span>
-        <h1>识别记录</h1>
-        <p>每一次判断都有迹可循，回看服装类别、模型模式与置信度。</p>
+        <span class="eyebrow">MY LITTLE STORY BOOK</span>
+        <h1><span class="emoji-icon title-emoji">👟</span>识别记录</h1>
+        <p>小侦探的每一次发现都记在这里，随时回来看看吧！</p>
       </div>
       <div class="records-header__actions">
         <button class="button button--ghost" type="button" :disabled="loading" @click="loadRecords"><RefreshCw :class="{ 'loading-spinner': loading }" />刷新</button>
@@ -82,9 +130,29 @@ watch(() => route.query.page, loadRecords, { immediate: true })
 
     <section class="records-panel panel">
       <div class="records-toolbar">
-        <div><span class="records-toolbar__icon"><History /></span><div><strong>识别档案</strong><small>共 {{ records.total || 0 }} 条记录</small></div></div>
+        <div><span class="records-toolbar__icon"><span class="emoji-icon">📚</span></span><div><strong>识别小档案</strong><small>共 {{ records.total || 0 }} 条记录</small></div></div>
         <span class="badge">每页 {{ records.page_size || 10 }} 条</span>
       </div>
+
+      <div class="records-export-bar">
+        <div class="records-export-filters">
+          <label>品类
+            <select v-model="exportCategory">
+              <option value="">全部品类</option>
+              <option v-for="category in categories" :key="category" :value="category">{{ category }}</option>
+            </select>
+          </label>
+          <label>开始日期<input v-model="exportStart" type="date" /></label>
+          <label>结束日期<input v-model="exportEnd" type="date" /></label>
+        </div>
+        <button class="button button--secondary" type="button" :disabled="exporting" @click="exportCsv">
+          <Download :class="{ 'loading-spinner': exporting }" />
+          {{ exporting ? '正在导出…' : '导出 CSV' }}
+        </button>
+      </div>
+
+      <p v-if="actionMessage" class="records-action-message">{{ actionMessage }}</p>
+      <p v-if="actionError" class="inline-alert records-action-error" role="alert">{{ actionError }}</p>
 
       <div v-if="loading" class="records-loading" aria-label="记录加载中">
         <div v-for="index in 6" :key="index" class="record-skeleton">
@@ -101,8 +169,8 @@ watch(() => route.query.page, loadRecords, { immediate: true })
       <EmptyState
         v-else-if="!records.items?.length"
         :icon="FileImage"
-        title="台账还是一片空白"
-        description="完成第一次服装识别后，图片、类别、置信度和时间会自动记录在这里。"
+        title="小侦探的档案本还是空的"
+        description="完成第一次服装识别后，图片、类别、置信度和时间都会乖乖记在这里。"
       >
         <RouterLink class="button button--primary" :to="{ name: 'predict' }"><Plus />开始第一次识别</RouterLink>
       </EmptyState>
@@ -123,10 +191,17 @@ watch(() => route.query.page, loadRecords, { immediate: true })
                   </RouterLink>
                 </td>
                 <td><div class="record-category"><strong>{{ record.category }}</strong><small>{{ record.category_en || 'WARDROBE ITEM' }}</small></div></td>
-                <td><span class="badge"><Layers3 />{{ modeLabel(record.mode) }}</span></td>
+                <td><span class="badge"><span class="emoji-icon">🎀</span>{{ modeLabel(record.mode) }}</span></td>
                 <td><span class="confidence-pill" :class="`confidence-pill--${confidenceLevel(record.confidence)}`">{{ formatConfidence(record.confidence) }}</span></td>
                 <td><time class="record-time"><Clock3 />{{ formatDateTime(record.created_at) }}</time></td>
-                <td><RouterLink class="detail-link" :to="{ name: 'record-detail', params: { id: record.id } }"><Eye />详情</RouterLink></td>
+                <td>
+                  <div class="record-row-actions">
+                    <button class="wardrobe-add-button" type="button" :disabled="addedRecords[record.id]" @click="addToWardrobe(record)">
+                      <FolderPlus />{{ addedRecords[record.id] ? '已加入' : '加入衣橱' }}
+                    </button>
+                    <RouterLink class="detail-link" :to="{ name: 'record-detail', params: { id: record.id } }"><Eye />详情</RouterLink>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -139,8 +214,13 @@ watch(() => route.query.page, loadRecords, { immediate: true })
             </RouterLink>
             <div class="record-card__body">
               <div class="record-card__heading"><div><strong>{{ record.category }}</strong><small>{{ record.category_en || 'WARDROBE ITEM' }}</small></div><span class="confidence-pill" :class="`confidence-pill--${confidenceLevel(record.confidence)}`">{{ formatConfidence(record.confidence) }}</span></div>
-              <div class="record-card__meta"><span><Layers3 />{{ modeLabel(record.mode) }}</span><span><Clock3 />{{ formatDateTime(record.created_at) }}</span></div>
-              <RouterLink :to="{ name: 'record-detail', params: { id: record.id } }" class="record-card__link">查看识别详情<ArrowRight /></RouterLink>
+              <div class="record-card__meta"><span><span class="emoji-icon">🎀</span>{{ modeLabel(record.mode) }}</span><span><Clock3 />{{ formatDateTime(record.created_at) }}</span></div>
+              <div class="record-card__actions">
+                <button class="wardrobe-add-button" type="button" :disabled="addedRecords[record.id]" @click="addToWardrobe(record)">
+                  <FolderPlus />{{ addedRecords[record.id] ? '已加入' : '加入衣橱' }}
+                </button>
+                <RouterLink :to="{ name: 'record-detail', params: { id: record.id } }" class="record-card__link">查看识别详情<ArrowRight /></RouterLink>
+              </div>
             </div>
           </article>
         </div>
@@ -477,5 +557,412 @@ watch(() => route.query.page, loadRecords, { immediate: true })
   .record-card__heading .confidence-pill { flex: 0 0 auto; }
   .pagination__ellipsis { display: none; }
   .pagination__number { width: 29px; }
+}
+
+/* Monochrome editorial theme */
+.records-toolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.records-toolbar__icon {
+  color: #c7bfb2;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.records-toolbar strong {
+  color: #f1f0ec;
+  font-weight: 500;
+}
+
+.records-toolbar small {
+  color: #7f8186;
+}
+
+.records-table th {
+  color: #7f8186;
+  background: #101113;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.records-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.records-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.record-thumbnail,
+.record-card__image {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.record-category strong {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.record-category small {
+  color: #6f7176;
+}
+
+.record-time {
+  color: #8e9095;
+}
+
+.record-time svg {
+  color: #6f7176;
+}
+
+.detail-link {
+  color: #c7bfb2;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+.detail-link:hover {
+  color: #f1f0ec;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.record-skeleton {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.pagination {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.pagination__summary {
+  color: #7f8186;
+}
+
+.pagination__arrow,
+.pagination__number {
+  color: #b8b9bd;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.pagination__arrow:hover:not(:disabled),
+.pagination__number:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.pagination__number--active,
+.pagination__number--active:hover {
+  color: #0a0a0b;
+  background: #f1f0ec;
+  border-color: #f1f0ec;
+}
+
+.pagination__ellipsis {
+  color: #6f7176;
+}
+
+.record-card {
+  background: #151619;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+.record-card__heading strong {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.record-card__heading small {
+  color: #6f7176;
+}
+
+.record-card__meta {
+  color: #8e9095;
+}
+
+.record-card__link {
+  color: #c7bfb2;
+}
+
+.record-cards-loading {
+  color: #7f8186;
+}
+
+/* Q版卡通涂鸦主题 */
+.title-emoji {
+  margin-right: 8px;
+  font-size: 0.82em;
+  vertical-align: -0.06em;
+}
+
+.records-panel {
+  background:
+    radial-gradient(circle at 100% 0, rgba(238, 231, 255, 0.4), transparent 34%),
+    #fffdf9;
+  border-color: #f0cede;
+}
+
+.records-toolbar {
+  border-bottom: 2px dashed #f2d2e1;
+}
+
+.records-toolbar__icon {
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+  background: #fff0f6;
+  border: 1.5px dashed #f2bed4;
+  border-radius: 15px;
+}
+
+.records-toolbar strong {
+  color: #5f4d58;
+  font-weight: 800;
+}
+
+.records-toolbar small {
+  color: #b08e9c;
+}
+
+.records-table th {
+  color: #a58694;
+  background: #fff7fb;
+  border-bottom: 1.5px dashed #f2d2e1;
+}
+
+.records-table td {
+  border-bottom: 1.5px dashed #f8e4ee;
+}
+
+.records-table tbody tr {
+  transition: background 180ms ease;
+}
+
+.records-table tbody tr:hover td {
+  background: #fff7fb;
+}
+
+.record-thumbnail,
+.record-card__image {
+  border: 2px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 5px 12px rgba(255, 143, 184, 0.12);
+}
+
+.record-category strong {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.record-category small {
+  color: #b08e9c;
+}
+
+.record-time {
+  color: #9a808d;
+}
+
+.record-time svg {
+  color: #d69ab0;
+}
+
+.detail-link {
+  color: #c16f92;
+  background: #fff0f6;
+  border: 1.5px dashed #f2b3cc;
+  border-radius: 99px;
+}
+
+.detail-link:hover {
+  color: #a95780;
+  background: #ffe4ef;
+  border-color: #ff9ec7;
+}
+
+.pagination {
+  border-top: 1.5px dashed #f2d2e1;
+}
+
+.pagination__summary {
+  color: #a58694;
+}
+
+.pagination__arrow,
+.pagination__number {
+  color: #9a808d;
+  background: #fffdf9;
+  border: 1.5px solid #f3cede;
+  border-radius: 50%;
+}
+
+.pagination__arrow:hover:not(:disabled),
+.pagination__number:hover {
+  color: #c16f92;
+  background: #fff0f6;
+  border-color: #ffb3ce;
+}
+
+.pagination__number--active,
+.pagination__number--active:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #ff9ec7, #ffb98a);
+  border-color: #ff9ec7;
+  box-shadow: 0 5px 12px rgba(255, 143, 184, 0.25);
+}
+
+.pagination__ellipsis {
+  color: #b08e9c;
+}
+
+.record-card {
+  background: #fffdf9;
+  border: 2px dashed #f0cede;
+  border-radius: 22px;
+}
+
+.record-card__heading strong {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.record-card__heading small {
+  color: #b08e9c;
+}
+
+.record-card__meta {
+  color: #9a808d;
+}
+
+.record-card__link {
+  color: #c16f92;
+  background: #fff0f6;
+  border: 1.5px dashed #f2b3cc;
+  border-radius: 99px;
+  padding-inline: 10px;
+}
+
+.record-skeleton {
+  border-bottom-color: #f8e4ee;
+}
+
+/* 导出筛选与加入衣橱 */
+.records-export-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1.5px dashed #f2d2e1;
+}
+
+.records-export-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.records-export-filters label {
+  display: grid;
+  gap: 4px;
+  color: #a58694;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.records-export-filters select,
+.records-export-filters input {
+  min-height: 36px;
+  padding: 0 10px;
+  color: #6d5764;
+  font-size: 11px;
+  background: #fffdf9;
+  border: 1.5px solid #f3cede;
+  border-radius: 12px;
+}
+
+.records-export-filters select:focus,
+.records-export-filters input:focus {
+  border-color: #ff9ec7;
+  outline: none;
+}
+
+.records-action-message {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  color: #3f8f72;
+  font-size: 11px;
+  background: #e9fbf2;
+  border: 1.5px dashed #b9e9d5;
+  border-radius: 12px;
+}
+
+.records-action-error {
+  margin-top: 10px;
+}
+
+.record-row-actions,
+.record-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.record-card__actions {
+  justify-content: space-between;
+  margin-top: 9px;
+}
+
+.wardrobe-add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  color: #b06b8c;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #fff0f6;
+  border: 1.5px dashed #f2b3cc;
+  border-radius: 99px;
+  transition: transform 180ms var(--spring), background 160ms ease;
+}
+
+.wardrobe-add-button:hover:not(:disabled) {
+  background: #ffe4ef;
+  transform: translateY(-1px) scale(1.02);
+}
+
+.wardrobe-add-button:disabled {
+  color: #7aa992;
+  background: #e9fbf2;
+  border-color: #b9e9d5;
+}
+
+.wardrobe-add-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 760px) {
+  .records-export-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .records-export-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .records-export-filters label:first-child {
+    grid-column: 1 / -1;
+  }
 }
 </style>

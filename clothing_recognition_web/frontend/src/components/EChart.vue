@@ -1,11 +1,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts/core'
-import { BarChart, PieChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 
-echarts.use([BarChart, PieChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
+echarts.use([BarChart, LineChart, PieChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 
 const props = defineProps({
   option: { type: Object, required: true },
@@ -27,9 +27,9 @@ function updateLoading() {
   if (props.loading) {
     chart.showLoading({
       text: '数据加载中…',
-      color: '#73877a',
-      textColor: '#899189',
-      maskColor: 'rgba(255,255,255,0.75)',
+      color: '#ff8fb8',
+      textColor: '#a58694',
+      maskColor: 'rgba(255, 250, 244, 0.82)',
     })
   } else {
     chart.hideLoading()

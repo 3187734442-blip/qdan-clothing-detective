@@ -1,17 +1,30 @@
+import csv
+import io
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..deps import require_admin
-from ..models import RecognitionRecord, User, UserCollection
+from ..deps import get_current_user, require_admin
+from ..models import RecognitionRecord, User, UserCollection, WardrobeItem
 from ..schemas import RecordResponse
-from ..seed_data import CATEGORY_DATA
+from ..seed_data import CATEGORY_DATA, ROLE_ADMIN
 
 router = APIRouter(prefix="/api/records", tags=["识别记录"])
+
+MODE_LABELS = {
+    "resnet18": "基础 CNN",
+    "mobilenetv3_distill": "蒸馏模型",
+    "alexnet": "AlexNet",
+    "resnet34": "ResNet34",
+    "ensemble": "集成预测",
+    "teacher": "基础 CNN",
+    "student": "蒸馏模型",
+}
 
 
 def serialize_record(record: RecognitionRecord) -> dict:
@@ -115,6 +128,69 @@ def list_records(
         "page_size": page_size,
         "pages": max(1, (total + page_size - 1) // page_size),
     }
+
+
+@router.get("/export", summary="导出识别记录 CSV")
+def export_records(
+    category: str | None = Query(None, description="按品类筛选"),
+    start: date | None = Query(None, description="开始日期 YYYY-MM-DD"),
+    end: date | None = Query(None, description="结束日期 YYYY-MM-DD"),
+    user_id: int | None = Query(None, description="管理员可指定用户；普通用户只能导出本人"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """普通用户导出本人记录，管理员可导出全量；CSV 使用 UTF-8 BOM。"""
+    if user_id is not None and user_id != current_user.id and current_user.role != ROLE_ADMIN:
+        raise HTTPException(status_code=403, detail="无权导出他人的识别记录")
+
+    filters = []
+    if current_user.role != ROLE_ADMIN:
+        filters.append(RecognitionRecord.user_id == current_user.id)
+    elif user_id is not None:
+        filters.append(RecognitionRecord.user_id == user_id)
+    if category:
+        filters.append(RecognitionRecord.category == category)
+    if start is not None:
+        filters.append(RecognitionRecord.created_at >= datetime.combine(start, time.min))
+    if end is not None:
+        filters.append(RecognitionRecord.created_at <= datetime.combine(end, time.max))
+
+    records = db.scalars(
+        select(RecognitionRecord)
+        .where(*filters)
+        .order_by(RecognitionRecord.created_at.desc(), RecognitionRecord.id.desc())
+    ).all()
+
+    # 若该识别记录已加入衣橱，优先使用用户备注作为“备注”列。
+    record_ids = [record.id for record in records]
+    note_map = {}
+    if record_ids:
+        for item in db.scalars(
+            select(WardrobeItem).where(WardrobeItem.record_id.in_(record_ids))
+        ).all():
+            if item.note:
+                note_map[item.record_id] = item.note
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")  # UTF-8 BOM，保证 Excel 打开中文不乱码
+    writer = csv.writer(buffer)
+    writer.writerow(["时间", "品类", "置信度", "使用模型", "图片路径", "备注"])
+    for record in records:
+        writer.writerow([
+            record.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            record.category,
+            f"{record.confidence:.4f}",
+            MODE_LABELS.get(record.mode, record.mode),
+            record.image_url,
+            note_map.get(record.id) or record.message or "",
+        ])
+
+    filename = f"recognition_records_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/{record_id}", response_model=RecordResponse)

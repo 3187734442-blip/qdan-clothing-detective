@@ -34,7 +34,7 @@ watch(() => props.src, () => { failed.value = false })
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #eef0eb;
+  background: #fff7fb;
 }
 
 .record-image img {
@@ -56,9 +56,9 @@ watch(() => props.src, () => { failed.value = false })
   justify-content: center;
   flex-direction: column;
   gap: 7px;
-  color: #9ba29b;
+  color: #b08e9c;
   font-size: 10px;
-  background: linear-gradient(135deg, #f2f3ef, #e9ede7);
+  background: linear-gradient(135deg, #fff0f6, #fffdf9);
 }
 
 .record-image__fallback svg {

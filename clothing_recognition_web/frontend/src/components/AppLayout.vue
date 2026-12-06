@@ -1,18 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  ChevronRight,
-  History,
-  LayoutDashboard,
-  LoaderCircle,
-  LogOut,
-  Menu,
-  ScanLine,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from 'lucide-vue-next'
+import { ChevronRight, LoaderCircle, LogOut, Menu, X } from 'lucide-vue-next'
 import AppLogo from './AppLogo.vue'
 import { authState, isAdmin, logout } from '../stores/auth'
 
@@ -22,24 +11,31 @@ const sidebarOpen = ref(false)
 const loggingOut = ref(false)
 
 const navigationItems = [
-  { name: 'dashboard', label: '衣橱总览', caption: 'OVERVIEW', icon: LayoutDashboard, to: { name: 'dashboard' }, adminOnly: true },
-  { name: 'predict', label: '图片识别', caption: 'RECOGNITION', icon: ScanLine, to: { name: 'predict' } },
-  { name: 'records', label: '识别记录', caption: 'ARCHIVE', icon: History, to: { name: 'records' }, adminOnly: true },
+  { name: 'dashboard', label: '衣橱总览', caption: 'DRESSING ROOM', emoji: '👗', to: { name: 'dashboard' }, adminOnly: true },
+  { name: 'predict', label: '图片识别', caption: 'FIND & TELL', emoji: '👕', to: { name: 'predict' } },
+  { name: 'wardrobe', label: '我的衣橱', caption: 'MY WARDROBE', emoji: '🧺', to: { name: 'wardrobe' } },
+  { name: 'records', label: '识别记录', caption: 'STORY BOOK', emoji: '👟', to: { name: 'records' }, adminOnly: true },
+  { name: 'models', label: '模型管理', caption: 'MAGIC BRAIN', emoji: '🧢', to: { name: 'models' }, adminOnly: true },
 ]
 
 const navigation = computed(() =>
   navigationItems.filter((item) => !item.adminOnly || isAdmin.value),
 )
 
-const pageTitle = computed(() => route.meta.title || '衣品台账')
-const displayName = computed(() => authState.user?.display_name || authState.user?.username || '用户')
-const roleLabel = computed(() => (isAdmin.value ? '授权管理员' : '普通用户'))
+const pageTitle = computed(() => route.meta.title || 'Q弹衣衣小侦探')
+const displayName = computed(() => authState.user?.display_name || authState.user?.username || '小朋友')
+const roleLabel = computed(() => (isAdmin.value ? '衣橱小管家' : '小小侦探'))
 const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const today = new Intl.DateTimeFormat('zh-CN', {
   month: 'long',
   day: 'numeric',
   weekday: 'long',
 }).format(new Date())
+
+const themeClass = computed(() => {
+  const name = route.name === 'record-detail' ? 'records' : route.name
+  return ['dashboard', 'predict', 'wardrobe', 'records', 'models'].includes(name) ? `theme-${name}` : ''
+})
 
 function isActive(name) {
   if (name === 'records') return route.path.startsWith('/records')
@@ -77,10 +73,10 @@ async function handleLogout() {
         </button>
       </div>
 
-      <div class="sidebar__edition"><span>INTELLIGENT WARDROBE</span><span>01</span></div>
+      <div class="sidebar__edition"><span>CUTE WARDROBE</span><span>DAY 01</span></div>
 
       <nav class="sidebar__nav" aria-label="主导航">
-        <p class="sidebar__label">工作空间</p>
+        <p class="sidebar__label">小侦探的工作台</p>
         <RouterLink
           v-for="item in navigation"
           :key="item.name"
@@ -88,23 +84,23 @@ async function handleLogout() {
           class="nav-item"
           :class="{ 'nav-item--active': isActive(item.name) }"
         >
-          <span class="nav-item__icon"><component :is="item.icon" :stroke-width="1.7" /></span>
+          <span class="nav-item__icon"><span class="emoji-icon">{{ item.emoji }}</span></span>
           <span class="nav-item__text"><strong>{{ item.label }}</strong><small>{{ item.caption }}</small></span>
           <ChevronRight class="nav-item__arrow" />
         </RouterLink>
       </nav>
 
       <div class="sidebar__note">
-        <span class="sidebar__note-icon"><Sparkles :stroke-width="1.5" /></span>
-        <p>让每一次识别，<br />都成为衣橱的清晰注脚。</p>
-        <small>CURATED BY INTELLIGENCE</small>
+        <span class="sidebar__note-icon"><span class="emoji-icon">✨</span></span>
+        <p>和小侦探一起，<br />把每件衣服都收好～</p>
+        <small>KEEP YOUR WARDROBE CUTE</small>
       </div>
 
       <div class="sidebar__account">
         <div class="sidebar__avatar">{{ avatarText }}</div>
         <div class="sidebar__user">
           <strong>{{ displayName }}</strong>
-          <span><ShieldCheck />{{ roleLabel }}</span>
+          <span><span class="emoji-icon">🎀</span>{{ roleLabel }}</span>
         </div>
         <button
           class="sidebar__logout"
@@ -135,7 +131,7 @@ async function handleLogout() {
             <Menu />
           </button>
           <div class="topbar__heading">
-            <span>WARDROBE INTELLIGENCE</span>
+            <span>Q-TAN WARDROBE</span>
             <strong>{{ pageTitle }}</strong>
           </div>
         </div>
@@ -149,7 +145,7 @@ async function handleLogout() {
         </div>
       </header>
 
-      <main class="app-content">
+      <main class="app-content" :class="themeClass">
         <router-view v-slot="{ Component }">
           <transition name="page" mode="out-in">
             <component :is="Component" />
@@ -158,8 +154,8 @@ async function handleLogout() {
       </main>
 
       <footer class="app-footer">
-        <span>衣品台账 · 让每一件衣服都有迹可循</span>
-        <span>YIPIN LEDGER / AI WARDROBE</span>
+        <span>Q弹衣衣小侦探 · 让每件衣服都有小档案</span>
+        <span>Q-TAN DETECTIVE / CUTE WARDROBE</span>
       </footer>
     </div>
   </div>
@@ -175,179 +171,239 @@ async function handleLogout() {
   z-index: 90;
   inset: 0 auto 0 0;
   display: flex;
-  width: 252px;
+  width: 248px;
   flex-direction: column;
-  padding: 29px 20px 20px;
-  color: #e9ede8;
+  padding: 26px 18px 20px;
+  color: #6a5260;
   background:
-    radial-gradient(circle at 0 100%, rgba(157, 179, 157, 0.1), transparent 35%),
-    linear-gradient(165deg, #293b32, #1e2d26 72%);
+    radial-gradient(circle at 0 100%, rgba(255, 255, 255, 0.7), transparent 36%),
+    linear-gradient(165deg, #ffe8f1 0%, #f3e9ff 58%, #e6f9f0 100%);
+  border-right: 2px dashed #f1bfd3;
+  box-shadow: 8px 0 28px rgba(255, 143, 184, 0.08);
+}
+
+.sidebar::before,
+.sidebar::after {
+  position: absolute;
+  color: #f3aac6;
+  font-size: 26px;
+  opacity: 0.55;
+  pointer-events: none;
+  content: "👗";
+  animation: float-soft 4.6s ease-in-out infinite;
+}
+
+.sidebar::before {
+  top: 112px;
+  right: 14px;
+  transform: rotate(10deg);
+}
+
+.sidebar::after {
+  bottom: 142px;
+  left: 11px;
+  font-size: 22px;
+  content: "👟";
+  animation-delay: 1.2s;
 }
 
 .sidebar__brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px;
+  gap: 8px;
 }
 
 .sidebar__close {
   display: none;
-  padding: 5px;
-  color: #cad4cc;
-  background: none;
-  border: 0;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  color: #9b7b8a;
+  background: #fffafd;
+  border: 1.5px dashed #f2c6d8;
+  border-radius: 50%;
 }
 
 .sidebar__close svg {
-  width: 21px;
+  width: 17px;
 }
 
 .sidebar__edition {
   display: flex;
+  min-height: 45px;
   align-items: center;
   justify-content: space-between;
-  margin: 28px 6px 35px;
-  padding-top: 15px;
-  color: #74877b;
-  font-size: 8px;
+  margin: 19px 2px 9px;
+  padding-top: 14px;
+  color: #b08e9c;
+  font-size: 7px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  border-top: 1px solid rgba(219, 230, 219, 0.09);
+  letter-spacing: 0.12em;
+  border-top: 1.5px dashed #f0cbdc;
 }
 
 .sidebar__label {
-  margin: 0 0 13px 13px;
-  color: #829389;
-  font-size: 10px;
+  margin: 18px 0 10px;
+  padding-left: 4px;
+  color: #b08e9c;
+  font-size: 8px;
+  font-weight: 700;
   letter-spacing: 0.16em;
 }
 
 .sidebar__nav {
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .nav-item {
   position: relative;
   display: flex;
-  min-height: 64px;
+  min-height: 58px;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  color: #aab8ae;
-  border: 1px solid transparent;
-  border-radius: 13px;
-  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+  gap: 10px;
+  padding: 9px 10px;
+  color: #8f7281;
+  background: rgba(255, 255, 255, 0.34);
+  border: 2px solid transparent;
+  border-radius: 18px;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 
 .nav-item:hover {
-  color: #eff3ed;
-  background: rgba(255, 255, 255, 0.045);
+  color: #6b4e5d;
+  background: rgba(255, 255, 255, 0.68);
+  border-color: #f5c6d8;
+  box-shadow: 0 6px 14px rgba(255, 143, 184, 0.13);
+  animation: wiggle 380ms ease-in-out;
 }
 
 .nav-item--active {
-  color: #fff;
-  background: rgba(230, 238, 227, 0.09);
-  border-color: rgba(222, 233, 220, 0.09);
+  color: #5f4d58;
+  background: #fffdf9;
+  border-color: #ff9ec7;
+  box-shadow: 0 8px 18px rgba(255, 143, 184, 0.18);
 }
 
-.nav-item--active::before {
+.nav-item--active::after {
   position: absolute;
-  left: -20px;
-  width: 3px;
-  height: 28px;
-  background: #d1ad8e;
-  border-radius: 0 3px 3px 0;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  background: #ff9ec7;
+  border-radius: 50%;
   content: "";
+  box-shadow: 0 0 0 3px rgba(255, 158, 199, 0.2);
 }
 
 .nav-item__icon {
   display: inline-flex;
-  width: 36px;
-  height: 36px;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: #9cafa1;
-  background: rgba(255, 255, 255, 0.045);
-  border-radius: 10px;
+  font-size: 20px;
+  background: #fff7fb;
+  border: 1.5px solid #f4cddd;
+  border-radius: 14px;
+  transition: transform 220ms var(--spring);
+}
+
+.nav-item:hover .nav-item__icon {
+  animation: emoji-bounce 520ms var(--spring);
 }
 
 .nav-item--active .nav-item__icon {
-  color: #e2c3a9;
-  background: rgba(214, 181, 151, 0.1);
-}
-
-.nav-item__icon svg {
-  width: 19px;
-  height: 19px;
+  background: linear-gradient(135deg, #ffe0ed, #fff4d6);
+  border-color: #ffb3ce;
+  transform: rotate(-5deg) scale(1.04);
 }
 
 .nav-item__text {
   display: grid;
+  min-width: 0;
   flex: 1;
-  gap: 4px;
+  gap: 3px;
 }
 
 .nav-item__text strong {
-  font-size: 13px;
-  font-weight: 550;
-  letter-spacing: 0.05em;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .nav-item__text small {
-  color: #6f8476;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  color: #b18f9d;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
 }
 
 .nav-item__arrow {
-  width: 14px;
-  color: #62776a;
+  width: 13px;
+  flex: 0 0 auto;
+  color: #cfa7b7;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.nav-item:hover .nav-item__arrow,
+.nav-item--active .nav-item__arrow {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .nav-item--active .nav-item__arrow {
-  color: #c5d0c7;
+  display: none;
 }
 
 .sidebar__note {
-  margin: auto 5px 25px;
-  padding: 20px 17px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 15px;
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 14px 13px;
+  background: rgba(255, 253, 249, 0.72);
+  border: 1.5px dashed #f0c5d8;
+  border-radius: 18px;
+  transform: rotate(-1deg);
 }
 
 .sidebar__note-icon {
   display: inline-flex;
-  color: #d0ad90;
-}
-
-.sidebar__note-icon svg {
-  width: 18px;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: #fff0f6;
+  border-radius: 50%;
 }
 
 .sidebar__note p {
-  margin: 13px 0 14px;
-  color: #b9c5bb;
-  font-family: "Songti SC", "STSong", serif;
-  font-size: 13px;
-  line-height: 1.85;
+  margin: 0;
+  color: #80626f;
+  font-size: 10px;
+  line-height: 1.7;
 }
 
 .sidebar__note small {
-  color: #687c6e;
-  font-size: 7px;
-  letter-spacing: 0.12em;
+  color: #b695a3;
+  font-size: 6px;
+  letter-spacing: 0.1em;
 }
 
 .sidebar__account {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 17px 5px 0;
-  border-top: 1px solid rgba(219, 230, 219, 0.09);
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 15px;
+  border-top: 1.5px dashed #efc8da;
 }
 
 .sidebar__avatar,
@@ -358,82 +414,89 @@ async function handleLogout() {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: #27392f;
-  font-family: Georgia, serif;
-  font-size: 15px;
-  background: #d8c3ac;
-  border-radius: 11px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff9ec7, #c9b8ff);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(255, 143, 184, 0.2);
 }
 
 .sidebar__user {
   display: grid;
   min-width: 0;
   flex: 1;
-  gap: 5px;
+  gap: 3px;
 }
 
 .sidebar__user strong {
   overflow: hidden;
-  font-size: 12px;
-  font-weight: 550;
+  color: #6a5260;
+  font-size: 11px;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar__user span {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #7f9285;
-  font-size: 9px;
+  color: #a98997;
+  font-size: 8px;
 }
 
-.sidebar__user svg {
-  width: 11px;
-  height: 11px;
+.sidebar__user .emoji-icon {
+  font-size: 10px;
 }
 
 .sidebar__logout {
   display: inline-flex;
-  width: 32px;
-  height: 32px;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: #8da093;
-  background: none;
+  color: #b18f9d;
+  background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease;
 }
 
 .sidebar__logout:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: #d16a96;
+  background: #fff0f6;
+  transform: rotate(-8deg);
 }
 
 .sidebar__logout svg {
-  width: 17px;
+  width: 16px;
+}
+
+.sidebar-overlay {
+  display: none;
 }
 
 .app-main {
-  display: flex;
   min-height: 100vh;
-  flex-direction: column;
-  margin-left: 252px;
+  margin-left: 248px;
 }
 
 .topbar {
   position: sticky;
-  z-index: 50;
+  z-index: 40;
   top: 0;
   display: flex;
-  height: 76px;
-  flex: 0 0 auto;
+  min-height: 76px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 34px;
-  background: rgba(250, 251, 248, 0.9);
-  border-bottom: 1px solid rgba(218, 224, 215, 0.8);
-  backdrop-filter: blur(15px);
+  gap: 20px;
+  padding: 0 32px;
+  background: rgba(255, 250, 244, 0.86);
+  border-bottom: 2px dashed #f1d2e0;
+  backdrop-filter: blur(16px);
 }
 
 .topbar__left,
@@ -443,126 +506,140 @@ async function handleLogout() {
   align-items: center;
 }
 
+.topbar__left {
+  gap: 14px;
+}
+
+.topbar__right {
+  gap: 18px;
+}
+
 .topbar__heading {
   display: grid;
   gap: 4px;
 }
 
 .topbar__heading span {
-  color: #9a9f98;
-  font-size: 8px;
+  color: #b08e9c;
+  font-size: 7px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
 }
 
 .topbar__heading strong {
-  color: #3c493f;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.topbar__right {
-  gap: 20px;
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .topbar__right time {
-  color: #818a82;
-  font-size: 11px;
+  color: #a58694;
+  font-size: 10px;
 }
 
 .topbar__divider {
   width: 1px;
-  height: 28px;
-  background: var(--line);
+  height: 22px;
+  background: #f0d2df;
 }
 
 .topbar__profile {
-  gap: 10px;
+  gap: 9px;
 }
 
 .topbar__profile-avatar {
-  width: 34px;
-  height: 34px;
-  font-size: 13px;
-  border-radius: 10px;
-}
-
-.topbar__profile div {
-  display: grid;
-  gap: 3px;
+  width: 33px;
+  height: 33px;
+  font-size: 11px;
 }
 
 .topbar__profile strong {
-  color: #47534b;
-  font-size: 11px;
-  font-weight: 600;
+  display: block;
+  color: #6a5260;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .topbar__profile small {
-  color: #969e96;
-  font-size: 9px;
+  display: block;
+  margin-top: 2px;
+  color: #b08e9c;
+  font-size: 8px;
 }
 
 .menu-button {
   display: none;
-  width: 38px;
-  height: 38px;
+  width: 39px;
+  height: 39px;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  margin-right: 2px;
+  color: #8f7281;
+  background: #fffafd;
+  border: 1.5px dashed #f2c6d8;
+  border-radius: 50%;
 }
 
 .menu-button svg {
-  width: 20px;
+  width: 19px;
 }
 
 .app-content {
   width: 100%;
-  flex: 1;
-  padding: 31px 34px 38px;
-  background:
-    radial-gradient(circle at 100% 0, rgba(209, 220, 206, 0.23), transparent 24%),
-    var(--canvas);
+  min-height: calc(100vh - 76px - 61px);
+  padding: 34px 32px 42px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .app-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 18px 34px;
-  color: #9ba19a;
-  font-size: 9px;
+  gap: 10px;
+  padding: 18px 32px;
+  color: #b08e9c;
+  font-size: 8px;
   letter-spacing: 0.04em;
-  border-top: 1px solid #e5e8e1;
+  border-top: 2px dashed #f1d2e0;
 }
 
 .app-footer span:last-child {
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-size: 7px;
+  letter-spacing: 0.1em;
 }
 
-.sidebar-overlay {
-  display: none;
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  30% { transform: rotate(-1.2deg) translateY(-1px); }
+  70% { transform: rotate(1.2deg) translateY(-1px); }
+}
+
+@keyframes emoji-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-3px) rotate(-6deg) scale(1.06); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(8deg); }
+  50% { transform: translateY(-7px) rotate(12deg); }
 }
 
 @media (max-width: 1180px) {
-  .sidebar { width: 230px; }
-  .app-main { margin-left: 230px; }
+  .sidebar { width: 232px; }
+  .app-main { margin-left: 232px; }
   .app-content { padding-inline: 26px; }
   .topbar { padding-inline: 26px; }
 }
 
 @media (max-width: 1024px) {
   .sidebar {
-    width: 262px;
-    transform: translateX(-102%);
-    transition: transform 220ms ease;
+    width: 264px;
+    transform: translateX(-104%);
+    transition: transform 240ms var(--spring);
   }
 
   .sidebar--open { transform: translateX(0); }
@@ -575,15 +652,15 @@ async function handleLogout() {
     z-index: 80;
     inset: 0;
     display: block;
-    background: rgba(20, 29, 24, 0.45);
+    background: rgba(120, 84, 100, 0.22);
     border: 0;
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(4px);
   }
 }
 
 @media (max-width: 640px) {
   .topbar {
-    height: 66px;
+    min-height: 68px;
     padding: 0 16px;
   }
 
@@ -592,9 +669,9 @@ async function handleLogout() {
   .topbar__divider,
   .topbar__profile div { display: none; }
   .topbar__profile-avatar { width: 32px; height: 32px; }
-  .topbar__heading span { font-size: 7px; }
-  .topbar__heading strong { font-size: 13px; }
-  .menu-button { width: 36px; height: 36px; margin-right: 10px; }
+  .topbar__heading span { font-size: 6px; }
+  .topbar__heading strong { font-size: 15px; }
+  .menu-button { width: 36px; height: 36px; }
   .app-content { padding: 23px 16px 30px; }
 
   .app-footer {

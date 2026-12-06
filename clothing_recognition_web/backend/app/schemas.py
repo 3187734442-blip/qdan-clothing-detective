@@ -43,3 +43,35 @@ class PredictResponse(BaseModel):
     introduce: str
     mode: str
     probabilities: list[ProbabilityItem]
+
+
+class OutfitAdviceResponse(BaseModel):
+    category: str
+    scene: str
+    tips: list[str]
+    note: str
+
+
+class WardrobeItemResponse(BaseModel):
+    id: int
+    record_id: int | None
+    image_url: str
+    category: str
+    note: str | None
+    is_favorite: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class WardrobeListResponse(BaseModel):
+    items: list[WardrobeItemResponse]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+    favorite_count: int
+
+
+class WardrobeUpdateRequest(BaseModel):
+    note: str | None = Field(default=None, max_length=255)
+    is_favorite: bool | None = None

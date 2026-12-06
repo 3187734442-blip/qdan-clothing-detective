@@ -27,6 +27,12 @@ MEDIA_DIR = WEB_ROOT / "media"
 UPLOAD_DIR = MEDIA_DIR / "upload"
 TEACHER_PATH = ORIGINAL_PROJECT_ROOT / "models" / "teacher_resnet18.pth"
 STUDENT_PATH = ORIGINAL_PROJECT_ROOT / "models" / "student_distill.pth"
+ALEXNET_PATH = ORIGINAL_PROJECT_ROOT / "models" / "alexnet.pth"
+RESNET34_PATH = ORIGINAL_PROJECT_ROOT / "models" / "resnet34.pth"
+TEACHER_HISTORY_PATH = ORIGINAL_PROJECT_ROOT / "models" / "teacher_history.json"
+DISTILL_HISTORY_PATH = ORIGINAL_PROJECT_ROOT / "models" / "distill_history.json"
+ALEXNET_HISTORY_PATH = ORIGINAL_PROJECT_ROOT / "models" / "alexnet_history.json"
+RESNET34_HISTORY_PATH = ORIGINAL_PROJECT_ROOT / "models" / "resnet34_history.json"
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {

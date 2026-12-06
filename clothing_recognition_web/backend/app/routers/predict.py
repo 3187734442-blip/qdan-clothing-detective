@@ -13,23 +13,35 @@ from ..deps import get_current_user
 from ..models import RecognitionRecord, User, UserCollection
 from ..schemas import PredictResponse
 from ..seed_data import get_category_introduce
-from ..services.model_service import model_service
+from ..services.model_service import (MODEL_SPECS, ModelUnavailableError,
+                                      model_service)
 
 router = APIRouter(prefix="/api/predict", tags=["服装识别"])
+
+INVALID_MODE_DETAIL = "不支持的推理模式，可选：resnet18、mobilenetv3_distill、alexnet、resnet34、ensemble"
 
 
 @router.post("/", response_model=PredictResponse)
 def predict(
     file: UploadFile = File(...),
-    mode: Literal["teacher", "student", "ensemble"] = Query("ensemble"),
+    mode: Literal[
+        "resnet18", "mobilenetv3_distill", "alexnet", "resnet34", "ensemble", "teacher", "student"
+    ] = Query("ensemble"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    # 1. 检查模型是否就绪
-    if not model_service.ready:
+    # 1. 检查所选模型是否就绪；单个模型缺失时返回 503
+    requested_mode = model_service.normalize_mode(mode)
+    if requested_mode not in {"resnet18", "mobilenetv3_distill", "alexnet", "resnet34", "ensemble"}:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=INVALID_MODE_DETAIL)
+    if not model_service.is_mode_ready(requested_mode):
+        if requested_mode == "ensemble":
+            detail = "集成预测所需的 ResNet18 或蒸馏模型尚未就绪，请稍后重试"
+        else:
+            detail = f"{MODEL_SPECS[requested_mode]['label']} 权重尚未就绪，请先完成训练并重启服务"
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="识别模型尚未就绪，请稍后重试",
+            detail=detail,
         )
 
     # 2. 校验上传文件类型
@@ -65,7 +77,13 @@ def predict(
 
     # 6. 调用模型推理
     try:
-        result = model_service.predict(image_path, mode)
+        result = model_service.predict(image_path, requested_mode)
+    except ModelUnavailableError as exc:
+        image_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        )
     except Exception:
         image_path.unlink(missing_ok=True)
         raise HTTPException(status_code=500, detail="模型推理失败，请重试")
@@ -84,7 +102,7 @@ def predict(
         category_en=result["category_en"],
         confidence=result["confidence"],
         message=message,
-        mode=mode,
+        mode=result["mode"],
         probabilities=result["probabilities"],
         created_at=datetime.now(),
     )

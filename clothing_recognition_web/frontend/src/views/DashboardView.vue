@@ -4,20 +4,15 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
-  BadgeCheck,
   BookOpen,
   CheckCircle2,
   Clock3,
-  Database,
-  Layers3,
+  FolderPlus,
   LockKeyhole,
   PieChart,
   ScanLine,
-  Shirt,
-  Sparkles,
-  Tags,
 } from 'lucide-vue-next'
-import { getApiError, recordsApi } from '../api'
+import { getApiError, recordsApi, wardrobeApi } from '../api'
 import EChart from '../components/EChart.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ErrorState from '../components/ErrorState.vue'
@@ -38,7 +33,24 @@ const stats = ref(createStats())
 const loading = ref(true)
 const loaded = ref(false)
 const errorMessage = ref('')
-const collectionIcons = [Shirt, Layers3, Sparkles, Tags, BookOpen]
+const wardrobeMessage = ref('')
+const wardrobeError = ref('')
+const addedCategories = ref({})
+const categoryEmojis = { 棉服: '🧥', 短袖: '👕', 衬衫: '👔', 鞋子: '👟', 包: '👜' }
+const collectionEmoji = (item, index) =>
+  categoryEmojis[item.category] || ['👗', '👕', '🧢', '👟', '👜'][index % 5]
+
+async function addCategoryToWardrobe(item) {
+  wardrobeMessage.value = ''
+  wardrobeError.value = ''
+  try {
+    await wardrobeApi.create({ category: item.category })
+    addedCategories.value = { ...addedCategories.value, [item.category]: true }
+    wardrobeMessage.value = `【${item.category}】已加入我的衣橱`
+  } catch (error) {
+    wardrobeError.value = getApiError(error, '加入衣橱失败，请稍后重试')
+  }
+}
 
 const statCards = computed(() => [
   {
@@ -46,7 +58,7 @@ const statCards = computed(() => [
     en: 'TOTAL ARCHIVE',
     value: Number(stats.value.total || 0).toLocaleString('zh-CN'),
     unit: '次',
-    icon: Database,
+    emoji: '👗',
     tone: 'forest',
   },
   {
@@ -54,7 +66,7 @@ const statCards = computed(() => [
     en: 'LAST 7 DAYS',
     value: Number(stats.value.recent7 || 0).toLocaleString('zh-CN'),
     unit: '次',
-    icon: BarChart3,
+    emoji: '👕',
     tone: 'copper',
   },
   {
@@ -62,7 +74,7 @@ const statCards = computed(() => [
     en: 'AVG. CONFIDENCE',
     value: formatConfidence(stats.value.average_confidence),
     unit: '',
-    icon: BadgeCheck,
+    emoji: '🧢',
     tone: 'sage',
   },
   {
@@ -70,7 +82,7 @@ const statCards = computed(() => [
     en: 'COLLECTION',
     value: `${stats.value.collection_count || 0} / ${stats.value.categories_total || stats.value.collection.length || 5}`,
     unit: '类',
-    icon: BookOpen,
+    emoji: '👜',
     tone: 'sand',
   },
 ])
@@ -82,25 +94,26 @@ const barOption = computed(() => {
     grid: { left: 8, right: 12, top: 24, bottom: 6, containLabel: true },
     tooltip: {
       trigger: 'axis',
-      backgroundColor: '#293b32',
-      borderWidth: 0,
+      backgroundColor: '#fffdf9',
+      borderWidth: 2,
+      borderColor: '#f3b7ce',
       padding: [10, 13],
-      textStyle: { color: '#fff', fontSize: 12 },
+      textStyle: { color: '#5f4d58', fontSize: 12 },
       formatter: (params) => `${params[0]?.axisValue || ''}<br/>识别次数　<strong>${params[0]?.value || 0} 次</strong>`,
     },
     xAxis: {
       type: 'category',
       data: daily.map((item) => item.date),
       axisTick: { show: false },
-      axisLine: { lineStyle: { color: '#e5e9e2' } },
-      axisLabel: { color: '#8b948c', fontSize: 10, margin: 13 },
+      axisLine: { lineStyle: { color: '#f0cede' } },
+      axisLabel: { color: '#a58694', fontSize: 10, margin: 13 },
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
       splitNumber: 4,
-      axisLabel: { color: '#a0a7a0', fontSize: 10 },
-      splitLine: { lineStyle: { color: '#edf0ea', type: 'dashed' } },
+      axisLabel: { color: '#b095a1', fontSize: 10 },
+      splitLine: { lineStyle: { color: '#fbe8f1', type: 'dashed' } },
     },
     series: [{
       type: 'bar',
@@ -108,49 +121,50 @@ const barOption = computed(() => {
       data: daily.map((item, index) => ({
         value: Number(item.count || 0),
         itemStyle: {
-          color: index === daily.length - 1 ? '#b47a5a' : '#7b9182',
-          borderRadius: [5, 5, 1, 1],
+          color: ['#ffb3ce', '#c9b8ff', '#9fe3c8', '#ffd98e', '#ffb98a'][index % 5],
+          borderRadius: [12, 12, 4, 4],
         },
       })),
-      emphasis: { itemStyle: { color: '#536f5e' } },
+      emphasis: { itemStyle: { color: '#ff8fb8' } },
     }],
   }
 })
 
 const pieOption = computed(() => {
   const distribution = stats.value.distribution || []
-  const palette = ['#536f5e', '#b47a5a', '#91a293', '#d1b79d', '#77847d', '#c6cec2']
+  const palette = ['#ff9ec7', '#c9b8ff', '#9fe3c8', '#ffd98e', '#ffb98a', '#f7c6d9']
   return {
-    animationDuration: 700,
+    animationDuration: 800,
     color: palette,
     tooltip: {
       trigger: 'item',
-      backgroundColor: '#293b32',
-      borderWidth: 0,
+      backgroundColor: '#fffdf9',
+      borderWidth: 2,
+      borderColor: '#f3b7ce',
       padding: [10, 13],
-      textStyle: { color: '#fff', fontSize: 12 },
+      textStyle: { color: '#5f4d58', fontSize: 12 },
       formatter: '{b}<br/>{c} 次 · {d}%',
     },
     legend: {
       bottom: 0,
       left: 'center',
       icon: 'circle',
-      itemWidth: 7,
-      itemHeight: 7,
+      itemWidth: 8,
+      itemHeight: 8,
       itemGap: 16,
-      textStyle: { color: '#768078', fontSize: 10 },
+      textStyle: { color: '#a58694', fontSize: 10 },
     },
     series: [{
       type: 'pie',
-      radius: ['47%', '70%'],
+      radius: ['48%', '69%'],
       center: ['50%', '43%'],
       padAngle: 2,
       avoidLabelOverlap: true,
-      itemStyle: { borderColor: '#fff', borderWidth: 2, borderRadius: 4 },
+      itemStyle: { borderColor: '#fffdf9', borderWidth: 3, borderRadius: 8 },
       label: { show: false },
       emphasis: {
         scaleSize: 5,
-        label: { show: true, formatter: '{d}%', color: '#34443a', fontSize: 15, fontWeight: 600 },
+        label: { show: true, formatter: '{d}%', color: '#5f4d58', fontSize: 15, fontWeight: 700 },
       },
       data: distribution.map((item) => ({ name: item.category, value: Number(item.count || 0) })),
     }],
@@ -178,9 +192,9 @@ onMounted(loadStats)
   <div class="page dashboard-page">
     <header class="page-header dashboard-header">
       <div>
-        <span class="eyebrow">YOUR WARDROBE, ORGANIZED</span>
-        <h1>衣橱总览</h1>
-        <p>追踪每一次识别，让衣着数据与品类收藏清晰可见。</p>
+        <span class="eyebrow">MY CUTE WARDROBE</span>
+        <h1><span class="emoji-icon title-emoji">👗</span>衣橱总览</h1>
+        <p>和小侦探一起，看看衣橱里都收藏了哪些可爱衣服吧！</p>
       </div>
       <RouterLink class="button button--primary" :to="{ name: 'predict' }">
         <ScanLine />开始识别<ArrowUpRight />
@@ -204,7 +218,7 @@ onMounted(loadStats)
         <article v-for="card in statCards" :key="card.label" class="stat-card panel">
           <div class="stat-card__top">
             <span class="stat-card__icon" :class="`stat-card__icon--${card.tone}`">
-              <component :is="card.icon" :stroke-width="1.55" />
+              <span class="emoji-icon">{{ card.emoji }}</span>
             </span>
             <span class="stat-card__en">{{ card.en }}</span>
           </div>
@@ -254,10 +268,14 @@ onMounted(loadStats)
           <div>
             <span class="eyebrow">THE COLLECTION</span>
             <h2>品类图鉴</h2>
-            <p>每一次新类别的识别，都是一枚新的衣橱印记。</p>
+            <p>每认识一个新品类，图鉴就会亮起一颗小星星。</p>
           </div>
           <RouterLink :to="{ name: 'records' }" class="collection-link">查看识别档案<ArrowRight /></RouterLink>
         </header>
+
+        <!-- 加入衣橱操作提示 -->
+        <p v-if="wardrobeMessage" class="collection-action-message">{{ wardrobeMessage }}</p>
+        <p v-if="wardrobeError" class="collection-action-error">{{ wardrobeError }}</p>
 
         <div v-if="stats.collection?.length" class="collection-grid">
           <article
@@ -271,7 +289,7 @@ onMounted(loadStats)
               <span v-if="item.unlocked" class="collection-status collection-status--unlocked"><CheckCircle2 />已收录</span>
               <span v-else class="collection-status"><LockKeyhole />待解锁</span>
             </div>
-            <span class="collection-card__icon"><component :is="collectionIcons[index % collectionIcons.length]" :stroke-width="1.35" /></span>
+            <span class="collection-card__icon"><span class="emoji-icon collection-emoji">{{ collectionEmoji(item, index) }}</span></span>
             <h3>{{ item.category }}</h3>
             <p>{{ item.category_en || 'WARDROBE ITEM' }}</p>
             <div class="collection-card__footer">
@@ -279,13 +297,24 @@ onMounted(loadStats)
               <span v-if="item.unlocked && item.last_recognized_at">最近 {{ formatDateTime(item.last_recognized_at) }}</span>
               <span v-else>完成识别即可点亮图鉴</span>
             </div>
+            <!-- 已点亮图鉴可一键加入我的衣橱 -->
+            <button
+              v-if="item.unlocked"
+              class="collection-add-button"
+              type="button"
+              :disabled="addedCategories[item.category]"
+              @click="addCategoryToWardrobe(item)"
+            >
+              <FolderPlus />
+              {{ addedCategories[item.category] ? '已加入衣橱' : '加入衣橱' }}
+            </button>
           </article>
         </div>
         <div v-else class="panel">
           <EmptyState
             :icon="BookOpen"
             title="图鉴正在等待开启"
-            description="上传一张服装图片，开始收录你的第一类衣橱图鉴。"
+            description="上传一张服装图片，点亮你的第一枚衣橱图鉴吧！"
           >
             <RouterLink class="button button--secondary" :to="{ name: 'predict' }"><ScanLine />开始第一次识别</RouterLink>
           </EmptyState>
@@ -675,5 +704,398 @@ onMounted(loadStats)
   .collection-card h3 { align-self: end; margin-top: 15px; text-align: left; }
   .collection-card > p { align-self: start; margin-bottom: 14px; text-align: left; }
   .collection-card__footer { grid-column: 1 / -1; margin: 0 -15px; }
+}
+
+/* Monochrome editorial theme */
+.stat-card:not(.stat-card--skeleton)::after {
+  background: #1b1c20;
+  opacity: 0.5;
+}
+
+.stat-card__icon,
+.stat-card__icon--copper,
+.stat-card__icon--sage,
+.stat-card__icon--sand {
+  color: #c7bfb2;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.stat-card__en {
+  color: #6f7176;
+}
+
+.stat-card > p {
+  color: #8e9095;
+}
+
+.stat-card__value strong {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.stat-card__value span {
+  color: #6f7176;
+}
+
+.panel-heading__icon,
+.panel-heading__icon--copper {
+  color: #c7bfb2;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.panel-heading strong {
+  color: #f1f0ec;
+  font-weight: 500;
+}
+
+.panel-heading small {
+  color: #7f8186;
+}
+
+.section-heading h2 {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.section-heading p {
+  color: #8e9095;
+}
+
+.collection-link {
+  color: #b8b9bd;
+}
+
+.collection-link:hover {
+  color: #f1f0ec;
+}
+
+.collection-card {
+  background: #151619;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.collection-card__number {
+  color: #6f7176;
+}
+
+.collection-status {
+  color: #8e9095;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+}
+
+.collection-status--unlocked {
+  color: #e6e5e0;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.collection-card__icon {
+  color: #c7bfb2;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transform: none;
+}
+
+.collection-card__icon svg {
+  transform: none;
+}
+
+.collection-card h3 {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.collection-card > p {
+  color: #6f7176;
+}
+
+.collection-card__footer {
+  color: #8e9095;
+  background: #101113;
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.collection-card--locked {
+  background: #101113;
+}
+
+.collection-card--locked .collection-card__icon {
+  color: #5a5c61;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.collection-card--locked h3 {
+  color: #77797e;
+}
+
+/* Q版卡通涂鸦主题 */
+.title-emoji {
+  margin-right: 8px;
+  font-size: 0.82em;
+  vertical-align: -0.06em;
+}
+
+.stat-card {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(255, 217, 142, 0.16), transparent 40%),
+    #fffdf9;
+  border-color: #f3c8da;
+  border-radius: 24px;
+  transition: transform 240ms var(--spring), box-shadow 240ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 16px 30px rgba(255, 143, 184, 0.18);
+}
+
+.stat-card:not(.stat-card--skeleton)::after {
+  background: #ffe4ef;
+  opacity: 0.55;
+}
+
+.stat-card__icon,
+.stat-card__icon--copper,
+.stat-card__icon--sage,
+.stat-card__icon--sand {
+  width: 48px;
+  height: 48px;
+  font-size: 25px;
+  background: #ffe8f2;
+  border: 2px dashed #f1b9d0;
+  border-radius: 18px;
+  transform: rotate(-3deg);
+}
+
+.stat-card__icon--copper {
+  background: #fff2df;
+  border-color: #f5d49c;
+}
+
+.stat-card__icon--sage {
+  background: #e6f9f0;
+  border-color: #b7e8d4;
+}
+
+.stat-card__icon--sand {
+  background: #eee7ff;
+  border-color: #d2c3fa;
+}
+
+.stat-card__en {
+  color: #b596a3;
+}
+
+.stat-card > p {
+  color: #947b87;
+  font-weight: 600;
+}
+
+.stat-card__value strong {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.stat-card__value span {
+  color: #ad8f9b;
+}
+
+.chart-panel {
+  border-color: #f2d0df;
+}
+
+.panel-heading__icon,
+.panel-heading__icon--copper {
+  width: 38px;
+  height: 38px;
+  color: #d47a9f;
+  background: #fff0f6;
+  border: 1.5px dashed #f2bed4;
+  border-radius: 14px;
+}
+
+.panel-heading__icon--copper {
+  color: #c98c45;
+  background: #fff4d9;
+  border-color: #f1d79d;
+}
+
+.panel-heading strong {
+  color: #5f4d58;
+  font-weight: 800;
+}
+
+.panel-heading small {
+  color: #b08e9c;
+}
+
+.section-heading h2 {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.section-heading p {
+  color: #9a808d;
+}
+
+.collection-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  color: #c16f92;
+  font-weight: 700;
+  background: #fff0f6;
+  border: 1.5px dashed #f1b9d0;
+  border-radius: 99px;
+}
+
+.collection-link:hover {
+  color: #a95780;
+  background: #ffe4ef;
+}
+
+.collection-card {
+  background:
+    radial-gradient(circle at 100% 100%, rgba(255, 228, 239, 0.42), transparent 42%),
+    #fffdf9;
+  border-color: #f0cede;
+  border-radius: 24px;
+  transition: transform 240ms var(--spring), box-shadow 240ms ease;
+}
+
+.collection-card:hover {
+  transform: translateY(-4px) scale(1.015) rotate(-0.4deg);
+  box-shadow: 0 16px 30px rgba(255, 143, 184, 0.17);
+}
+
+.collection-card__number {
+  color: #c2a1ae;
+}
+
+.collection-status {
+  color: #b08e9c;
+  background: #fff9fc;
+  border: 1.5px dashed #eed2df;
+  border-radius: 99px;
+}
+
+.collection-status--unlocked {
+  color: #3f8f72;
+  background: #e1f8ec;
+  border-color: #b9e9d5;
+}
+
+.collection-card__icon {
+  width: 76px;
+  height: 76px;
+  font-size: 40px;
+  background: #fff2f8;
+  border: 2px dashed #f0bed3;
+  border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%;
+  transform: rotate(-4deg);
+}
+
+.collection-emoji {
+  font-size: 40px;
+}
+
+.collection-card h3 {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.collection-card > p {
+  color: #b08e9c;
+}
+
+.collection-card__footer {
+  color: #9f808d;
+  background: #fff7fb;
+  border-top: 1.5px dashed #f2d2e1;
+}
+
+.collection-card--locked {
+  background: #faf7ff;
+  border-color: #e7dcfa;
+}
+
+.collection-card--locked .collection-card__icon {
+  color: #c4b2d6;
+  background: #f5f0ff;
+  border-color: #e3d7f7;
+}
+
+.collection-card--locked h3 {
+  color: #9c8795;
+}
+
+/* 图鉴区「加入衣橱」提示与按钮 */
+.collection-action-message,
+.collection-action-error {
+  margin: 0 0 14px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 14px;
+}
+
+.collection-action-message {
+  color: #3f8f72;
+  background: #e1f8ec;
+  border: 1.5px dashed #b9e9d5;
+}
+
+.collection-action-error {
+  color: #c0506e;
+  background: #fff0f4;
+  border: 1.5px dashed #f3b7ce;
+}
+
+.collection-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px;
+  color: #c16f92;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff0f6;
+  border: 1.5px dashed #f1b9d0;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: transform 180ms var(--spring), background 180ms ease;
+}
+
+.collection-add-button:hover:not(:disabled) {
+  background: #ffe4ef;
+  transform: translateY(-2px);
+}
+
+.collection-add-button:disabled {
+  color: #3f8f72;
+  background: #e1f8ec;
+  border-color: #b9e9d5;
+  cursor: default;
+}
+
+.collection-add-button svg {
+  width: 15px;
+  height: 15px;
 }
 </style>

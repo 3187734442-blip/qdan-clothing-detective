@@ -9,10 +9,7 @@ import {
   Clock3,
   FileImage,
   Hash,
-  Layers3,
   ScanLine,
-  ShieldCheck,
-  Sparkles,
 } from 'lucide-vue-next'
 import { getApiError, recordsApi } from '../api'
 import ErrorState from '../components/ErrorState.vue'
@@ -52,9 +49,9 @@ watch(() => route.params.id, loadDetail, { immediate: true })
     <header class="page-header detail-header">
       <div>
         <button class="back-link" type="button" @click="router.push({ name: 'records' })"><ArrowLeft />返回识别记录</button>
-        <span class="eyebrow">ARCHIVE DETAIL</span>
-        <h1>识别详情</h1>
-        <p>查看本次服装识别的完整判断与模型概率分布。</p>
+        <span class="eyebrow">MY LITTLE ARCHIVE</span>
+        <h1><span class="emoji-icon title-emoji">👜</span>识别详情</h1>
+        <p>翻开小侦探的档案，看看这次认出了什么衣服吧！</p>
       </div>
       <RouterLink class="button button--primary" :to="{ name: 'predict' }"><ScanLine />再次识别</RouterLink>
     </header>
@@ -77,8 +74,8 @@ watch(() => route.params.id, loadDetail, { immediate: true })
 
     <article v-else-if="record" class="detail-panel panel">
       <header class="detail-panel__header">
-        <div><span class="detail-panel__icon"><CheckCircle2 /></span><div><strong>识别档案 #{{ record.id }}</strong><small>本次识别已自动归入衣品台账</small></div></div>
-        <span class="badge"><Layers3 />{{ modeLabel(record.mode) }}</span>
+        <div><span class="detail-panel__icon"><span class="emoji-icon">📖</span></span><div><strong>识别小档案 #{{ record.id }}</strong><small>本次识别已自动归入小侦探档案</small></div></div>
+        <span class="badge"><span class="emoji-icon">🎀</span>{{ modeLabel(record.mode) }}</span>
       </header>
 
       <div class="detail-layout">
@@ -103,12 +100,12 @@ watch(() => route.params.id, loadDetail, { immediate: true })
 
           <dl class="detail-meta">
             <div><dt><Hash />记录编号</dt><dd>#{{ record.id }}</dd></div>
-            <div><dt><Layers3 />识别模式</dt><dd>{{ modeLabel(record.mode) }}</dd></div>
+            <div><dt><span class="emoji-icon">🎀</span>识别模式</dt><dd>{{ modeLabel(record.mode) }}</dd></div>
             <div><dt><CalendarDays />识别时间</dt><dd>{{ formatDateTime(record.created_at) }}</dd></div>
-            <div><dt><ShieldCheck />归档状态</dt><dd class="archived-text"><CheckCircle2 />已归档</dd></div>
+            <div><dt><span class="emoji-icon">✅</span>归档状态</dt><dd class="archived-text"><CheckCircle2 />已归档</dd></div>
           </dl>
 
-          <div v-if="record.message" class="detail-message"><Sparkles /><div><strong>模型反馈</strong><p>{{ record.message }}</p></div></div>
+          <div v-if="record.message" class="detail-message"><span class="emoji-icon">✨</span><div><strong>小侦探的悄悄话</strong><p>{{ record.message }}</p></div></div>
 
           <section v-if="probabilities.length" class="detail-probabilities">
             <div class="detail-section-heading"><div><strong>各类别概率</strong><small>模型对各个服装类别的判断分布</small></div><span>{{ probabilities.length }} 类</span></div>
@@ -127,7 +124,7 @@ watch(() => route.params.id, loadDetail, { immediate: true })
         </div>
       </div>
 
-      <footer class="detail-panel__footer"><Clock3 /><span>记录创建于 {{ formatDateTime(record.created_at) }}</span><span>YIPIN LEDGER · RECOGNITION ARCHIVE</span></footer>
+      <footer class="detail-panel__footer"><Clock3 /><span>记录创建于 {{ formatDateTime(record.created_at) }}</span><span>Q-TAN DETECTIVE · CUTE ARCHIVE</span></footer>
     </article>
   </div>
 </template>
@@ -538,5 +535,297 @@ watch(() => route.params.id, loadDetail, { immediate: true })
   .detail-result { align-items: flex-start; flex-direction: column; }
   .detail-confidence { align-items: flex-start; }
   .detail-image { height: 330px; }
+}
+
+/* Monochrome editorial theme */
+.back-link {
+  color: #8e9095;
+}
+
+.back-link:hover {
+  color: #f1f0ec;
+}
+
+.detail-panel__header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.detail-panel__icon {
+  color: #c7bfb2;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.detail-panel__header strong {
+  color: #f1f0ec;
+  font-weight: 500;
+}
+
+.detail-panel__header small {
+  color: #7f8186;
+}
+
+.detail-image {
+  background: #101113;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.detail-skeleton__image {
+  border-radius: 2px;
+}
+
+.detail-image-caption {
+  color: #8e9095;
+}
+
+.detail-image-caption small {
+  color: #6f7176;
+}
+
+.detail-result {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.detail-result__eyebrow {
+  color: #6f7176;
+}
+
+.detail-result h2 {
+  color: #f1f0ec;
+  font-weight: 400;
+}
+
+.detail-result p {
+  color: #7f8186;
+}
+
+.detail-confidence > span {
+  color: #7f8186;
+}
+
+.detail-confidence small {
+  color: #6f7176;
+}
+
+.confidence-text--high { color: #f1f0ec; }
+.confidence-text--medium { color: #c7bfb2; }
+.confidence-text--low { color: #c98b84; }
+
+.detail-meta {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.detail-meta dt {
+  color: #7f8186;
+}
+
+.detail-meta dd {
+  color: #d8d7d2;
+  font-weight: 400;
+}
+
+.archived-text {
+  color: #c7bfb2 !important;
+}
+
+.detail-message {
+  color: #c7bfb2;
+  background: #101113;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+}
+
+.detail-message strong {
+  color: #e6e5e0;
+  font-weight: 500;
+}
+
+.detail-message p {
+  color: #a8a9ad;
+}
+
+.detail-section-heading strong {
+  color: #f1f0ec;
+  font-weight: 500;
+}
+
+.detail-section-heading small,
+.detail-section-heading > span {
+  color: #7f8186;
+}
+
+.detail-actions {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.detail-panel__footer {
+  color: #7f8186;
+  background: #101113;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.probability-item__head i {
+  color: #6f7176;
+}
+
+/* Q版卡通涂鸦主题 */
+.title-emoji {
+  margin-right: 8px;
+  font-size: 0.82em;
+  vertical-align: -0.06em;
+}
+
+.back-link {
+  color: #a58694;
+}
+
+.back-link:hover {
+  color: #c16f92;
+}
+
+.detail-panel {
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 228, 239, 0.4), transparent 35%),
+    #fffdf9;
+  border-color: #f0cede;
+}
+
+.detail-panel__header {
+  border-bottom: 2px dashed #f2d2e1;
+}
+
+.detail-panel__icon {
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+  background: #fff0f6;
+  border: 1.5px dashed #f2bed4;
+  border-radius: 15px;
+}
+
+.detail-panel__header strong {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.detail-panel__header small {
+  color: #b08e9c;
+}
+
+.detail-image {
+  background: #fff7fb;
+  border: 2px dashed #f0cede;
+  border-radius: 22px;
+}
+
+.detail-skeleton__image {
+  border-radius: 22px;
+}
+
+.detail-image-caption {
+  color: #a58694;
+}
+
+.detail-image-caption small {
+  color: #c2a6b1;
+}
+
+.detail-result {
+  border-bottom: 1.5px dashed #f2d2e1;
+}
+
+.detail-result__eyebrow {
+  color: #b08e9c;
+}
+
+.detail-result h2 {
+  color: #5f4d58;
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.detail-result p {
+  color: #b08e9c;
+}
+
+.detail-confidence > span {
+  color: #a58694;
+}
+
+.detail-confidence strong {
+  font-family: "YouYuan", "幼圆", "Yuanti SC", "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+}
+
+.detail-confidence small {
+  color: #c2a6b1;
+}
+
+.confidence-text--high { color: #e2789f; }
+.confidence-text--medium { color: #c9974d; }
+.confidence-text--low { color: #d56b6b; }
+
+.detail-meta {
+  border-bottom: 1.5px dashed #f2d2e1;
+}
+
+.detail-meta dt {
+  color: #a58694;
+}
+
+.detail-meta dd {
+  color: #6d5764;
+  font-weight: 700;
+}
+
+.archived-text {
+  color: #3f8f72 !important;
+}
+
+.detail-message {
+  color: #c98c45;
+  background: #fff4d9;
+  border: 1.5px dashed #f1d79d;
+  border-radius: 18px;
+}
+
+.detail-message > .emoji-icon {
+  font-size: 16px;
+}
+
+.detail-message strong {
+  color: #8a6a35;
+  font-weight: 800;
+}
+
+.detail-message p {
+  color: #8f7850;
+}
+
+.detail-section-heading strong {
+  color: #5f4d58;
+  font-weight: 800;
+}
+
+.detail-section-heading small,
+.detail-section-heading > span {
+  color: #b08e9c;
+}
+
+.detail-actions {
+  border-top: 1.5px dashed #f2d2e1;
+}
+
+.detail-panel__footer {
+  color: #b08e9c;
+  background: #fff7fb;
+  border-top: 1.5px dashed #f2d2e1;
+}
+
+.probability-item__head i {
+  color: #c2a6b1;
 }
 </style>

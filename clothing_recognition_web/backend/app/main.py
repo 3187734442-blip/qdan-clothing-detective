@@ -8,7 +8,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from . import models  # noqa: F401
 from .config import APP_NAME, CORS_ORIGINS, MEDIA_DIR, SESSION_MAX_AGE, SESSION_SECRET_KEY, UPLOAD_DIR
 from .database import Base, SessionLocal, engine, ensure_schema
-from .routers import admin, auth, predict, records
+from .routers import admin, auth, outfit, predict, records, wardrobe
 from .seed import seed_users
 from .services.model_service import model_service
 
@@ -46,6 +46,8 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(predict.router)
 app.include_router(records.router)
+app.include_router(outfit.router)
+app.include_router(wardrobe.router)
 app.include_router(admin.router)
 app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
 

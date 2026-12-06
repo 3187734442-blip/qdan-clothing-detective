@@ -1,7 +1,11 @@
 export const modeLabels = {
-  teacher: '教师模型',
-  student: '学生模型',
+  resnet18: '基础 CNN',
+  mobilenetv3_distill: '蒸馏模型',
+  alexnet: 'AlexNet',
+  resnet34: 'ResNet34',
   ensemble: '集成预测',
+  teacher: '基础 CNN',
+  student: '蒸馏模型',
 }
 
 export function modeLabel(mode) {

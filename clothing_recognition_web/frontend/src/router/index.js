@@ -29,6 +29,12 @@ const router = createRouter({
           meta: { title: '图片识别' },
         },
         {
+          path: 'wardrobe',
+          name: 'wardrobe',
+          component: () => import('../views/WardrobeView.vue'),
+          meta: { title: '我的衣橱' },
+        },
+        {
           path: 'records',
           name: 'records',
           component: () => import('../views/RecordsView.vue'),
@@ -39,6 +45,12 @@ const router = createRouter({
           name: 'record-detail',
           component: () => import('../views/RecordDetailView.vue'),
           meta: { title: '识别详情', adminOnly: true },
+        },
+        {
+          path: 'models',
+          name: 'models',
+          component: () => import('../views/ModelManagementView.vue'),
+          meta: { title: '模型管理', adminOnly: true },
         },
       ],
     },
@@ -67,7 +79,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · 衣品台账` : '衣品台账'
+  document.title = to.meta.title ? `${to.meta.title} · Q弹衣衣小侦探` : 'Q弹衣衣小侦探'
 })
 
 export default router
